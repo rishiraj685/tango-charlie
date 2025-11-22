@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>TMSL FindIt – Campus Lost &amp; Found</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+  />
+  <style>
+    :root {
+      /* PURPLE THEME */
+      --primary: #5b3fd1;
+      --primary-soft: #efeaff;
+      --bg: #f4f5fb;
+      --card-bg: #ffffff;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --border-soft: #e5e7eb;
+      --danger: #ef4444;
+      --success: #16a34a;
+      --radius-lg: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont,
+        sans-serif;
+      background: radial-gradient(circle at top left, #efeaff, #f9fafb);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1120px;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 24px;
+      box-shadow:
+        0 18px 45px rgba(15, 23, 42, 0.08),
+        0 0 0 1px rgba(148, 163, 184, 0.1);
+      padding: 20px 20px 24px;
+      backdrop-filter: blur(10px);
+    }
+
+    @media (min-width: 768px) {
+      .app-shell {
+        padding: 24px 28px 28px;
+      }
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 18px;
+      background: conic-gradient(
+        from 120deg,
+        #5b3fd1,
+        #8b5cf6,
+        #22c55e,
+        #5b3fd1
+      );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #f9fafb;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 10px 25px rgba(91, 63, 209, 0.35);
+    }
+
+    .brand-text-main {
+      font-weight: 700;
+      font-size: 20px;
+      letter-spacing: 0.01em;
+    }
+
+    .brand-text-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .brand-text-sub span {
+      font-weight: 500;
+      color: #4c1d95;
+    }
+
+    .tag-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: var(--primary-soft);
+      color: #4c1d95;
+      border: 1px solid rgba(129, 140, 248, 0.4);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .tag-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+    }
+
+    /* Layout */
+    .layout {
+      display: grid;
+      gap: 16px;
+    }
+
+    @media (min-width: 960px) {
+      .layout {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      }
+    }
+
+    /* Top controls */
+    .top-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .top-controls {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+
+    .search-box {
+      flex: 1;
+      background: #f3f4ff;
+      border-radius: 999px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(129, 140, 248, 0.35);
+    }
+
+    .search-box input {
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 13px;
+      flex: 1;
+    }
+
+    .search-icon {
+      font-size: 16px;
+      opacity: 0.8;
+    }
+
+    .select {
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 13px;
+      border: 1px solid var(--border-soft);
+      background: #f9fafb;
+      outline: none;
+      min-width: 150px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      align-items: center;
+      background: #f9fafb;
+      border-radius: 999px;
+      padding: 3px;
+      border: 1px solid var(--border-soft);
+      margin-bottom: 14px;
+      max-width: 270px;
+    }
+
+    .tab-button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      border-radius: 999px;
+      font-size: 13px;
+      padding: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .tab-button[data-active="true"] {
+      background: var(--primary);
+      color: #f9fafb;
+      box-shadow: 0 8px 18px rgba(91, 63, 209, 0.45);
+    }
+
+    .tab-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #facc15;
+    }
+
+    /* Card list */
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 520px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .card-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .card-list::-webkit-scrollbar-thumb {
+      background: #d4d4d8;
+      border-radius: 999px;
+    }
+
+    .item-card {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 10px;
+      padding: 10px;
+      border-radius: var(--radius-lg);
+      background: var(--card-bg);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.06);
+      align-items: center;
+    }
+
+    .item-thumb {
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #e0e7ff, #f9fafb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+
+    .item-main {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 13px;
+    }
+
+    .item-title {
+      font-weight: 600;
+    }
+
+    .item-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .item-tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .chip {
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #f3f4ff;
+      color: #4c1d95;
+    }
+
+    .chip-soft {
+      background: #f3f4f6;
+      color: #4b5563;
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .item-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: none;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: transform 0.12s ease, box-shadow 0.12s ease,
+        background 0.12s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #f9fafb;
+      box-shadow: 0 8px 18px rgba(91, 63, 209, 0.5);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 26px rgba(91, 63, 209, 0.5);
+    }
+
+    .btn-ghost {
+      background: #f9fafb;
+      color: var(--text-muted);
+      border: 1px solid var(--border-soft);
+    }
+
+    .status-pill {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.08);
+      color: #16a34a;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .status-pill.lost {
+      background: rgba(248, 113, 113, 0.08);
+      color: #b91c1c;
+      border-color: rgba(248, 113, 113, 0.5);
+    }
+
+    /* Right column */
+    .panel {
+      
+            background-image: linear-gradient(to right, #2b5876 0%, #4e4376  51%, #2b5876  100%);
+            
+            margin: 10px;
+            padding: 15px 45px;
+            text-align: center;
+            text-transform: uppercase;
+            transition: 0.5s;
+            background-size: 200% auto;
+            color:#D1D5DB;            
+            box-shadow: 0 0 20px #ffffff;
+            border-radius: 10px;
+            display: block;
+          }
+
+          .btn-grad:hover {
+            background-position: right center; /* change the direction of the change here */
+            color: #fff;
+            text-decoration: none;
+          }
+         
+      
+
+    @media (min-width: 960px) {
+      .panel {
+        padding: 16px 16px 20px;
+      }
+
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .panel-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .pill-soft {
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px dashed rgba(148, 163, 184, 0.8);
+      font-size: 10px;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .accent-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--primary);
+    }
+
+    /* Form */
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .form-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-row-inline {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .label {
+      font-size: 11px;
+      color: #D1;
+    }
+
+    .input,
+    .textarea,
+    .select-field {
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background: #ffffff;
+      padding: 7px 9px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .textarea {
+      resize: vertical;
+      min-height: 52px;
+      max-height: 120px;
+    }
+
+    .input:focus,
+    .textarea:focus,
+    .select-field:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px rgba(91, 63, 209, 0.4);
+    }
+
+    .radio-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .radio-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 7px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      cursor: pointer;
+    }
+
+    .btn-full {
+      width: 100%;
+      justify-content: center;
+      margin-top: 4px;
+      padding-top: 7px;
+      padding-bottom: 7px;
+      font-size: 12px;
+    }
+
+    .helper-text {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Activity list */
+    .activity-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+      max-height: 170px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .activity-item {
+      padding: 8px 9px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .activity-meta {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #3730a3;
+    }
+
+    .badge-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: #22c55e;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.6);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .footer span strong {
+      color: #4b5563;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">TC</div>
+        <div>
+          <div class="brand-text-main">TMSL FindIt</div>
+          <div class="brand-text-sub">
+            Find Faster. Stress Less. • <span>Techno Main Salt Lake</span>
+          </div>
+        </div>
+      </div>
+      <div class="tag-pill" aria-hidden="true">
+        <span class="tag-dot"></span>
+        SkillDe Hackathon • Team Tango Charlie
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- LEFT: Feed -->
+      <section>
+        <div class="top-controls">
+          <div class="search-box" role="search" aria-label="Search items">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="Search by item name, location, category..."
+              aria-label="Search items"
+            />
+          </div>
+          <select id="filterCategory" class="select" aria-label="Filter category">
+            <option value="all">All categories</option>
+            <option value="id-card">ID Cards</option>
+            <option value="electronics">Electronics</option>
+            <option value="books">Books</option>
+            <option value="accessories">Accessories</option>
+            <option value="others">Others</option>
+          </select>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Item tabs">
+          <button
+            class="tab-button"
+            data-tab-button="lost"
+            data-active="true"
+            role="tab"
+            aria-selected="true"
+            aria-controls="lostList"
+            id="tab-lost"
+          >
+            <span class="tab-dot" aria-hidden="true"></span>
+            Lost Items
+          </button>
+          <button
+            class="tab-button"
+            data-tab-button="found"
+            data-active="false"
+            role="tab"
+            aria-selected="false"
+            aria-controls="foundList"
+            id="tab-found"
+          >
+            📦 Found Items
+          </button>
+        </div>
+
+        <!-- Lost items list -->
+        <div
+          class="card-list"
+          id="lostList"
+          data-tab-panel="lost"
+          role="tabpanel"
+          aria-labelledby="tab-lost"
+        >
+          <!-- Demo cards -->
+          <article
+            class="item-card"
+            data-type="lost"
+            data-category="id-card"
+            data-title="College ID Card - CSE"
+            data-location="Canteen"
+          >
+            <div class="item-thumb" aria-hidden="true">🪪</div>
+            <div class="item-main">
+              <div class="item-title">College ID Card - CSE</div>
+              <div class="item-meta">
+                Lost near <strong>Canteen</strong> • 20 Nov, 1:30 PM
+              </div>
+              <div class="item-tag-row">
+                <span class="chip">ID Card</span>
+                <span class="chip-soft">Name printed on card</span>
+              </div>
+            </div>
+            <div class="item-actions">
+              <span class="status-pill lost">Lost</span>
+              <button class="btn btn-ghost view-details">View details</button>
+            </div>
+          </article>
+
+          <article
+            class="item-card"
+            data-type="lost"
+            data-category="electronics"
+            data-title="Black Earbuds Case"
+            data-location="Library"
+          >
+            <div class="item-thumb" aria-hidden="true">🎧</div>
+            <div class="item-main">
+              <div class="item-title">Black Earbuds Case</div>
+              <div class="item-meta">
+                Lost near <strong>Central Library</strong> • 21 Nov, 4:10 PM
+              </div>
+              <div class="item-tag-row">
+                <span class="chip">Electronics</span>
+                <span class="chip-soft">No name on case</span>
+              </div>
+            </div>
+            <div class="item-actions">
+              <span class="status-pill lost">Lost</span>
+              <button class="btn btn-ghost view-details">View details</button>
+            </div>
+          </article>
+        </div>
+
+        <!-- Found items list -->
+        <div
+          class="card-list"
+          id="foundList"
+          data-tab-panel="found"
+          role="tabpanel"
+          aria-labelledby="tab-found"
+          style="display: none;"
+        >
+          <article
+            class="item-card"
+            data-type="found"
+            data-category="books"
+            data-title="Physics Notebook"
+            data-location="Block A"
+          >
+            <div class="item-thumb" aria-hidden="true">📒</div>
+            <div class="item-main">
+              <div class="item-title">Physics Notebook</div>
+              <div class="item-meta">
+                Found at <strong>Block A, 2nd floor</strong> • 19 Nov, 11:45 AM
+              </div>
+              <div class="item-tag-row">
+                <span class="chip">Books</span>
+                <span class="chip-soft">Name: Ankit Sharma</span>
+              </div>
+            </div>
+            <div c'lass="item-actions">
+              <span class="status-pill">Found</span>
+              <button class="btn btn-ghost view-details">View details</button>
+            </div>
+          </article>
+
+          <article
+            class="item-card"
+            data-type="found"
+            data-category="accessories"
+            data-title="Black Wallet"
+            data-location="Library"
+          >
+            <div class="item-thumb" aria-hidden="true">👛</div>
+            <div class="item-main">
+              <div class="item-title">Black Wallet</div>
+              <div class="item-meta">
+                Found near <strong>Reading Room</strong> • 21 Nov, 3:00 PM
+              </div>
+              <div class="item-tag-row">
+                <span class="chip">Accessories</span>
+                <span class="chip-soft">3 ID cards inside</span>
+              </div>
+            </div>
+            <div class="item-actions">
+              <span class="status-pill">Found</span>
+              <button class="btn btn-ghost view-details">View details</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- RIGHT: Form + Activity -->
+      <aside class="panel" aria-labelledby="postTitle">
+        <!-- Form block -->
+        <div>
+          <div class="panel-header">
+            <div>
+              <div class="panel-title" id="postTitle">Post Lost / Found Item</div>
+              <div class="panel-subtitle">
+                Add quick details so your campus can help you faster.
+              </div>
+            </div>
+            <div class="pill-soft">
+              <span class="accent-dot" aria-hidden="true"></span>
+              Under 10 minute form
+            </div>
+          </div>
+
+          <form id="itemForm" class="form" autocomplete="off">
+            <div class="form-row">
+              <span class="label">Type</span>
+              <div class="radio-row" role="radiogroup" aria-label="Type">
+                <label>
+                  <input
+                    type="radio"
+                    name="itemType"
+                    value="lost"
+                    checked
+                  />
+                  Lost
+                </label>
+                <label>
+                  <input
+                    type="radio"
+                    name="itemType"
+                    value="found"
+                  />
+                  Found
+                </label>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label class="label" for="itemTitleInput">Item name</label>
+              <input
+                id="itemTitleInput"
+                class="input"
+                type="text"
+                required
+                placeholder="e.g., Black Lenovo laptop bag"
+                name="title"
+                aria-required="true"
+              />
+            </div>
+
+            
+                <div class="form-row">
+                  <label class="label" for="itemDateInput">Found/Lost Date</label>
+                  <input id="itemDateInput" class="input" type="date" name="date" />
+                </div>
+                </select>
+                <div class="form-row">
+                  <label class="label" for="itemLocationInput">Location</label>
+                  <input
+                    id="itemLocationInput"
+                    class="input"
+                    type="text"
+                    name="location"
+                    placeholder="e.g., Canteen, Block A, Reading Room"
+                    aria-label="Location"
+                  />
+                </div>
+                
+                <div class="form-row">
+                  <label class="label" for="itemImageInput">Upload item image</label>
+                  <input
+                    id="itemImageInput"
+                    class="input"
+                    type="file"
+                    name="image"
+                    accept="image/*"
+                    aria-label="Upload item image"
+                  />
+                  <div class="helper-text">Optional — JPG, PNG, or HEIC. Max 5MB recommended.</div>
+                </div>
